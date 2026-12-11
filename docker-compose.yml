@@ -1,0 +1,41 @@
+services:
+  metric-pulse-api:
+    build: .
+    container_name: metric-pulse-api
+    ports:
+      - "8002:8002"
+    environment:
+      - METRICPULSE_DATA_DIR=/app/data
+      - METRICPULSE_REPORTS_DIR=/app/reports
+      - METRICPULSE_SQL_DIR=/app/sql
+    volumes:
+      - metric_pulse_data:/app/data
+      - metric_pulse_reports:/app/reports
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health').read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  metric-pulse-dashboard:
+    build: .
+    container_name: metric-pulse-dashboard
+    depends_on:
+      metric-pulse-api:
+        condition: service_healthy
+    ports:
+      - "8502:8502"
+    environment:
+      - METRICPULSE_API_URL=http://metric-pulse-api:8002
+      - METRICPULSE_DATA_DIR=/app/data
+      - METRICPULSE_REPORTS_DIR=/app/reports
+      - METRICPULSE_SQL_DIR=/app/sql
+    volumes:
+      - metric_pulse_data:/app/data
+      - metric_pulse_reports:/app/reports
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8502", "--server.headless=true"]
+
+volumes:
+  metric_pulse_data:
+  metric_pulse_reports:

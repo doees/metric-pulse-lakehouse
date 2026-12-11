@@ -1,0 +1,28 @@
+# Virtual environments (keep outside Google Drive, ignore if any local)
+.venv/
+venv/
+env/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Generated Lakehouse runtime data & reports (reproducible via pipeline)
+data/bronze/*.parquet
+data/silver/*.parquet
+data/gold/*.parquet
+data/quarantine/*.parquet
+data/*.duckdb
+data/*.duckdb.wal
+reports/*.json
+!data/.gitkeep
+!reports/.gitkeep
+
+# Secrets & OS files
+.env
+.DS_Store
+Thumbs.db

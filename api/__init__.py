@@ -1,0 +1,1 @@
+"""MetricPulse FastAPI service package."""
